@@ -73,15 +73,15 @@ function videoHtml(v) {
   return safeUrl(v) || v.startsWith('videos/') ? `<video controls playsinline src="${esc(v)}"></video>` : '';
 }
 function view(p) {
-  $('#view').innerHTML = `<h2>${esc(p.name)}</h2>${videoHtml(p.video)}
+  $('#view').innerHTML = `<button data-close>✖ إغلاق</button><h2>${esc(p.name)}</h2>
     <p>${esc(p.city)} — ${esc(p.address)}</p>
     ${p.from && p.to ? `<p>🕒 <bdi dir="ltr">${esc(p.from)} - ${esc(p.to)}</bdi></p>` : ''}
     ${p.services ? `<p>✨ ${esc(p.services)}</p>` : ''}
     <div class="actions">${actions(p)}</div>
     <p>تقييمك الخاص: ${[1,2,3,4,5].map(i => `<button data-star="${i}">${i <= (ratings[p.id] || 0) ? '★' : '☆'}</button>`).join('')}</p>
-    <button data-close>إغلاق</button>`;
+    ${videoHtml(p.video)}`;
   $('#view').dataset.id = p.id;
-  if (!$('#view').open) $('#view').showModal();
+  if (!$('#view').open) { $('#view').showModal(); $('#view').scrollTop = 0; }
 }
 $('#view').onclick = e => {
   const id = $('#view').dataset.id;
