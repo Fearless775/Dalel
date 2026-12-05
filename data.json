@@ -1,4 +1,21 @@
 [
- {"id":"demo1","type":"hotel","name":"فندق تجريبي (مثال)","city":"مدينة المثال","address":"شارع المثال 1","phones":"","whatsapp":"","website":"","map":"","lat":"","lng":"","video":"","from":"00:00","to":"00:00","price":"$$","services":"واي فاي، موقف سيارات","offer":""},
- {"id":"demo2","type":"restaurant","name":"مطعم تجريبي (مثال)","city":"مدينة المثال","address":"ساحة المثال","phones":"","whatsapp":"","website":"","map":"","lat":"","lng":"","video":"","from":"10:00","to":"23:00","price":"$","services":"عائلي، توصيل","offer":""}
+  {
+    "type": "hotel",
+    "name": "فندق القصر ",
+    "city": "نابلس",
+    "address": "شارع الجامعة",
+    "map": "",
+    "phones": "0593115510",
+    "whatsapp": "970593115510+",
+    "website": "",
+    "lat": "",
+    "lng": "",
+    "video": "",
+    "from": "",
+    "to": "",
+    "price": "",
+    "services": "موقف سيارات، واي فاي",
+    "offer": "",
+    "id": "p1796500205924"
+  }
 ]
