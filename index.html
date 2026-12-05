@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f3d4c">
+<title>دليلي - فنادق ومطاعم</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="top"><img src="icons/icon-192.png" alt=""><h1>دليلي</h1><button id="theme" aria-label="الوضع الليلي">🌓</button></div>
+  <input id="q" type="search" placeholder="ابحث بالاسم أو العنوان أو الخدمة…">
+  <div class="filters">
+    <select id="type"><option value="">الكل</option><option value="hotel">فنادق</option><option value="restaurant">مطاعم</option></select>
+    <select id="city"></select>
+    <button id="fav">❤ المفضلة</button><button id="open">🕒 مفتوح الآن</button><button id="near">📍 الأقرب</button>
+  </div>
+</header>
+<div id="adminbar" hidden>
+  <b>وضع الإدارة</b> — التعديلات محفوظة على جهازك فقط حتى تنشر الملف.
+  <div><button id="add">➕ إضافة</button><button id="export">⬇ تنزيل data.json للنشر</button>
+  <label class="btn">⬆ استيراد<input id="import" type="file" accept=".json" hidden></label>
+  <button id="reset">↺ تجاهل تعديلاتي</button></div>
+</div>
+<main id="list"></main>
+<dialog id="view"></dialog>
+<dialog id="edit"><form id="form">
+  <h2>بيانات المكان</h2>
+  <label>النوع<select name="type"><option value="hotel">فندق</option><option value="restaurant">مطعم</option></select></label>
+  <label>الاسم<input name="name" required></label>
+  <label>المدينة<input name="city" required></label>
+  <label>العنوان<input name="address" required></label>
+  <label>موقع المكان على خرائط جوجل (الصق رابط المشاركة)<input name="map" type="url" dir="ltr" placeholder="https://maps.app.goo.gl/..."></label>
+  <label>أرقام التواصل (افصل بفاصلة)<input name="phones" inputmode="tel"></label>
+  <label>رقم واتساب مع رمز الدولة<input name="whatsapp" inputmode="tel"></label>
+  <label>الموقع الإلكتروني (اختياري)<input name="website" type="url" placeholder="https://"></label>
+  <label>خط العرض (للأقرب)<input name="lat" type="number" step="any"></label>
+  <label>خط الطول<input name="lng" type="number" step="any"></label>
+  <label>الفيديو: رابط يوتيوب أو MP4 أو videos/name.mp4<input name="video" dir="ltr"></label>
+  <label>يفتح<input name="from" type="time"></label>
+  <label>يغلق<input name="to" type="time"></label>
+  <label>الأسعار<select name="price"><option value="">—</option><option>$</option><option>$$</option><option>$$$</option></select></label>
+  <label>الخدمات (واي فاي، موقف سيارات…)<input name="services"></label>
+  <label>العروض الحالية<input name="offer"></label>
+  <menu><button type="submit">حفظ</button><button type="button" id="cancel">إلغاء</button></menu>
+</form></dialog>
+<script src="app.js"></script>
+</body></html>
