@@ -65,6 +65,11 @@ function videoHtml(v) {
   if (!v) return '';
   const yt = v.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/);
   if (yt) return `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  if (/^https:\/\/([\w-]+\.)?tiktok\.com\//i.test(v)) {
+    const id = v.match(/\/video\/(\d+)/)?.[1];
+    const link = `<a class="btn" target="_blank" rel="noopener" href="${esc(v)}">🎵 مشاهدة على تيك توك</a>`;
+    return (id ? `<iframe class="tiktok" src="https://www.tiktok.com/player/v1/${id}" allow="fullscreen" allowfullscreen></iframe>` : '') + link;
+  }
   return safeUrl(v) || v.startsWith('videos/') ? `<video controls playsinline src="${esc(v)}"></video>` : '';
 }
 function view(p) {
