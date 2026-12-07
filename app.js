@@ -46,7 +46,7 @@ function actions(p) {
   const wa = (p.whatsapp || '').replace(/\D/g, '');
   return phones.map(n => `<a class="btn" href="tel:${esc(n.replace(/[^\d+]/g, ''))}">📞 <bdi dir="ltr">${esc(n)}</bdi></a>`).join('') +
     (wa ? `<a class="btn" target="_blank" rel="noopener" href="https://wa.me/${wa}">💬 واتساب</a>` : '') +
-    `<a class="btn" target="_blank" rel="noopener" href="${esc(mapUrl(p))}">🗺 الموقع على خرائط جوجل</a>` +
+    (safeUrl(p.map) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(p.map)}">🗺 الموقع على خرائط جوجل</a>` : '') +
     (safeUrl(p.website) ? `<a class="btn" target="_blank" rel="noopener" href="${esc(p.website)}">🌐 الموقع الإلكتروني</a>` : '');
 }
 function render() {
