@@ -68,7 +68,7 @@ function videoHtml(v) {
   if (/^https:\/\/([\w-]+\.)?tiktok\.com\//i.test(v)) {
     const id = v.match(/\/video\/(\d+)/)?.[1];
     const link = `<a class="btn" target="_blank" rel="noopener" href="${esc(v)}">🎵 مشاهدة على تيك توك</a>`;
-    return (id ? `<iframe class="tiktok" src="https://www.tiktok.com/player/v1/${id}" allow="fullscreen" allowfullscreen></iframe>` : '') + link;
+    return (id ? `<iframe class="tiktok" src="https://www.tiktok.com/embed/v2/${id}" allow="fullscreen; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '') + link;
   }
   return safeUrl(v) || v.startsWith('videos/') ? `<video controls playsinline src="${esc(v)}"></video>` : '';
 }
