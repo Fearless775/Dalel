@@ -12,6 +12,23 @@
 .top .brand h1{margin:0;flex:none}
 .tagline{font-size:12px;font-weight:700;color:#ffd54f;line-height:1.3;animation:glow 1.6s ease-in-out infinite}
 @keyframes glow{0%,100%{opacity:1;text-shadow:0 0 6px #ffd54f,0 0 14px #ffb300}50%{opacity:.25;text-shadow:none}}
+
+.ny{margin:10px 12px;padding:14px 10px 12px;border-radius:16px;text-align:center;color:#fff;direction:ltr;
+background:radial-gradient(circle at 20% 0,#1b5e7a 0,#0f3d4c 45%,#0a2430 100%);
+box-shadow:0 4px 18px rgba(0,0,0,.25);border:1px solid rgba(255,213,79,.35);position:relative;overflow:hidden}
+.ny[hidden]{display:none}
+.ny-title{font-size:18px;font-weight:800;color:#ffd54f;letter-spacing:.5px;animation:nyglow 1.4s ease-in-out infinite}
+@keyframes nyglow{0%,100%{opacity:1;text-shadow:0 0 8px #ffd54f,0 0 20px #ffb300,0 0 34px #ff8f00}50%{opacity:.2;text-shadow:none}}
+.ny-row{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.ny-box{min-width:62px;padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(4px)}
+.ny-box b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.ny-box span{display:block;font-size:11px;margin-top:2px;color:#cfe9f2;direction:rtl}
+.ny-box.sec b{color:#ffd54f;animation:nytick 1s steps(1) infinite}
+@keyframes nytick{0%{transform:scale(1.12)}100%{transform:scale(1)}}
+.ny::before,.ny::after{content:"✨";position:absolute;top:8px;font-size:16px;animation:nyglow 2s ease-in-out infinite}
+.ny::before{left:12px}.ny::after{right:12px;animation-delay:.7s}
+@media(max-width:380px){.ny-box{min-width:54px}.ny-box b{font-size:22px}.ny-title{font-size:15px}}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 </style>
 </head>
 <body>
@@ -24,6 +41,15 @@
     <button id="fav">❤ المفضلة</button><button id="open">🕒 مفتوح الآن</button><button id="near">📍 الأقرب</button>
   </div>
 </header>
+<section id="ny" class="ny" hidden>
+  <div class="ny-title" id="nyTitle">Happy New Year 2027 in</div>
+  <div class="ny-row" id="nyRow">
+    <div class="ny-box"><b id="nyD">00</b><span>يوم</span></div>
+    <div class="ny-box"><b id="nyH">00</b><span>ساعة</span></div>
+    <div class="ny-box"><b id="nyM">00</b><span>دقيقة</span></div>
+    <div class="ny-box sec"><b id="nyS">00</b><span>ثانية</span></div>
+  </div>
+</section>
 <div id="adminbar" hidden>
   <b>وضع الإدارة</b> — التعديلات محفوظة على جهازك فقط حتى تنشر الملف.
   <div><button id="add">➕ إضافة</button><button id="export">⬇ تنزيل data.json للنشر</button>
@@ -54,6 +80,70 @@
   <label>العروض الحالية<input name="offer"></label>
   <menu><button type="submit">حفظ</button><button type="button" id="cancel">إلغاء</button></menu>
 </form></dialog>
+<script>
+(function(){
+  var target=new Date(2027,0,1,0,0,0), box=document.getElementById('ny');
+  var t=document.getElementById('nyTitle'), row=document.getElementById('nyRow');
+  var fired=false;
+  var p=function(n,l){n=String(n);while(n.length<(l||2))n='0'+n;return n};
+  function tick(){
+    var now=new Date(), diff=target-now;
+    if(diff<=0){
+      if(now-target>3*864e5){box.hidden=true;return}   // يختفي بعد 3 أيام من رأس السنة
+      box.hidden=false;row.hidden=true;t.textContent='🎉 Happy New Year 2027 🎉';
+      if(!fired&&now-target<60000){fired=true;fireworks(25000)}  // ألعاب نارية عند منتصف الليل
+      return;
+    }
+    box.hidden=false;
+    var s=Math.floor(diff/1000);
+    document.getElementById('nyD').textContent=p(Math.floor(s/86400),2);
+    document.getElementById('nyH').textContent=p(Math.floor(s%86400/3600));
+    document.getElementById('nyM').textContent=p(Math.floor(s%3600/60));
+    document.getElementById('nyS').textContent=p(s%60);
+  }
+
+  function fireworks(ms){
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    var c=document.createElement('canvas');c.id='fw';document.body.appendChild(c);
+    var x=c.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,2);
+    function size(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+    size();addEventListener('resize',size);
+    var rockets=[],parts=[],end=Date.now()+ms,last=0,cols=[30,45,200,320,120,180,0];
+    function launch(){
+      rockets.push({x:W*(.15+Math.random()*.7),y:H,vy:-(H*(.011+Math.random()*.005)),ty:H*(.15+Math.random()*.3),h:cols[Math.random()*cols.length|0]});
+    }
+    function boom(r){
+      var n=70+(Math.random()*40|0),big=Math.random()<.3;
+      for(var i=0;i<n;i++){
+        var a=Math.PI*2*i/n,v=(big?4.5:3)*(.5+Math.random()*.7);
+        parts.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,h:r.h+(Math.random()*30-15)});
+      }
+    }
+    function frame(){
+      var now=Date.now();
+      x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);
+      x.globalCompositeOperation='lighter';
+      if(now<end&&now-last>(now<end-5000?350:900)){launch();if(Math.random()<.5)launch();last=now}
+      rockets=rockets.filter(function(r){
+        r.y+=r.vy;r.vy*=.985;
+        x.fillStyle='hsl('+r.h+',100%,75%)';x.beginPath();x.arc(r.x,r.y,2.2,0,7);x.fill();
+        if(r.y<=r.ty||Math.abs(r.vy)<1.2){boom(r);return false}return true;
+      });
+      parts=parts.filter(function(q){
+        q.x+=q.vx;q.y+=q.vy;q.vx*=.985;q.vy=q.vy*.985+.045;q.life-=.011;
+        if(q.life<=0)return false;
+        x.fillStyle='hsla('+q.h+',100%,'+(55+q.life*20)+'%,'+q.life+')';
+        x.beginPath();x.arc(q.x,q.y,1.6+q.life*1.2,0,7);x.fill();return true;
+      });
+      if(now<end||rockets.length||parts.length)requestAnimationFrame(frame);
+      else{removeEventListener('resize',size);c.remove()}
+    }
+    frame();
+  }
+  if(/[?&]fireworks=1/.test(location.search)){box.hidden=false;fireworks(12000)}  // للتجربة: أضف ?fireworks=1 للرابط
+  tick();setInterval(tick,1000);
+})();
+</script>
 <script src="app.js"></script>
 <script src="ads.js"></script>
 </body></html>
