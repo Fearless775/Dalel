@@ -58,7 +58,7 @@ function render() {
   $('#list').innerHTML = rows.map(p => {
     const o = isOpen(p), d = dist(p);
     return `<article class="card" data-id="${esc(p.id)}">
-      <h3>${p.type === 'hotel' ? '🏨' : '🍽'} ${esc(p.name)} <small class="offer">${badge(p)}</small></h3>
+      <h3>${p.type === 'hotel' ? '🏨' : p.type === 'sweets' ? '🍰' : '🍽'} ${esc(p.name)} <small class="offer">${badge(p)}</small></h3>
       <div class="muted">${esc(p.city)} — ${esc(p.address)}</div>
       <div class="muted">${esc(p.price)} ${o === null ? '' : o ? '🟢 مفتوح' : '🔴 مغلق'} ${d < Infinity ? `• ${d.toFixed(1)} كم` : ''} ${ratings[p.id] ? '• تقييمك ' + '★'.repeat(ratings[p.id]) : ''}</div>
       ${p.offer ? `<div class="offer">🎁 ${esc(p.offer)}</div>` : ''}
