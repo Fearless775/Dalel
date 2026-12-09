@@ -6,11 +6,17 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 const admin = new URLSearchParams(location.search).has('admin');
 let places = [], favs = read('favs', []), ratings = read('ratings', {}), me = null, editing = null;
 const on = { fav: false, open: false };
+let seen = read('seen', null); // آخر فيديو شاهده المستخدم لكل مكان
+const badge = p => admin || !seen ? '' : !(p.id in seen) ? '🆕 جديد' : p.video && seen[p.id] !== p.video ? '🆕 فيديو جديد' : '';
 
 async function load() {
   const draft = admin ? read('draft', null) : null;
   try { places = draft || await (await fetch('data.json', { cache: 'no-cache' })).json(); }
   catch { places = draft || []; }
+  if (!seen && !admin && places.length) { // أول زيارة: لا شيء يُعد جديداً
+    seen = Object.fromEntries(places.map(p => [p.id, p.video || '']));
+    write('seen', seen);
+  }
   cities(); render();
 }
 function cities() {
@@ -52,7 +58,7 @@ function render() {
   $('#list').innerHTML = rows.map(p => {
     const o = isOpen(p), d = dist(p);
     return `<article class="card" data-id="${esc(p.id)}">
-      <h3>${p.type === 'hotel' ? '🏨' : '🍽'} ${esc(p.name)}</h3>
+      <h3>${p.type === 'hotel' ? '🏨' : '🍽'} ${esc(p.name)} <small class="offer">${badge(p)}</small></h3>
       <div class="muted">${esc(p.city)} — ${esc(p.address)}</div>
       <div class="muted">${esc(p.price)} ${o === null ? '' : o ? '🟢 مفتوح' : '🔴 مغلق'} ${d < Infinity ? `• ${d.toFixed(1)} كم` : ''} ${ratings[p.id] ? '• تقييمك ' + '★'.repeat(ratings[p.id]) : ''}</div>
       ${p.offer ? `<div class="offer">🎁 ${esc(p.offer)}</div>` : ''}
@@ -68,20 +74,20 @@ function videoHtml(v) {
   if (/^https:\/\/([\w-]+\.)?tiktok\.com\//i.test(v)) {
     const id = v.match(/\/video\/(\d+)/)?.[1];
     const link = `<a class="btn" target="_blank" rel="noopener" href="${esc(v)}">🎵 مشاهدة على تيك توك</a>`;
-    return (id ? `<iframe class="tiktok" src="https://www.tiktok.com/embed/v2/${id}" allow="fullscreen; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '') + link;
+    return (id ? `<iframe class="tiktok" src="https://www.tiktok.com/player/v1/${id}" allow="fullscreen" allowfullscreen></iframe>` : '') + link;
   }
   return safeUrl(v) || v.startsWith('videos/') ? `<video controls playsinline src="${esc(v)}"></video>` : '';
 }
 function view(p) {
-  $('#view').innerHTML = `<h2>${esc(p.name)}</h2>${videoHtml(p.video)}
+  $('#view').innerHTML = `<button data-close>✖ إغلاق</button><h2>${esc(p.name)}</h2>
     <p>${esc(p.city)} — ${esc(p.address)}</p>
     ${p.from && p.to ? `<p>🕒 <bdi dir="ltr">${esc(p.from)} - ${esc(p.to)}</bdi></p>` : ''}
     ${p.services ? `<p>✨ ${esc(p.services)}</p>` : ''}
     <div class="actions">${actions(p)}</div>
     <p>تقييمك الخاص: ${[1,2,3,4,5].map(i => `<button data-star="${i}">${i <= (ratings[p.id] || 0) ? '★' : '☆'}</button>`).join('')}</p>
-    <button data-close>إغلاق</button>`;
+    ${videoHtml(p.video)}`;
   $('#view').dataset.id = p.id;
-  if (!$('#view').open) $('#view').showModal();
+  if (!$('#view').open) { $('#view').showModal(); $('#view').scrollTop = 0; }
 }
 $('#view').onclick = e => {
   const id = $('#view').dataset.id;
@@ -98,7 +104,10 @@ const saveDraft = () => { write('draft', places); cities(); render(); };
 $('#list').onclick = async e => {
   const a = e.target.dataset.a; if (!a) return;
   const p = places.find(x => x.id === e.target.closest('.card').dataset.id);
-  if (a === 'view') view(p);
+  if (a === 'view') {
+    view(p);
+    if (seen && !admin) { seen[p.id] = p.video || ''; write('seen', seen); render(); }
+  }
   if (a === 'fav') { favs = favs.includes(p.id) ? favs.filter(x => x !== p.id) : [...favs, p.id]; write('favs', favs); render(); }
   if (a === 'share') {
     const text = `${p.name}\n${p.address}، ${p.city}\n${p.phones || ''}\n${mapUrl(p)}`;
