@@ -1,5 +1,24 @@
 [
   {
+    "type": "restaurant",
+    "name": "طنطورة",
+    "city": "نابلس",
+    "address": "شارع جامعة النجاح القديمة, مقابل مستشفى نابلس التخصصي",
+    "map": "",
+    "phones": "0594133132",
+    "whatsapp": "",
+    "website": "",
+    "lat": "",
+    "lng": "",
+    "video": "https://www.tiktok.com/@nablus_hotels/video/7717592659514232084?_r=1&_t=ZS-9C6ezyR2prJ",
+    "from": "",
+    "to": "",
+    "price": "",
+    "services": "",
+    "offer": "",
+    "id": "p1796892168763"
+  },
+  {
     "type": "sweets",
     "name": "السرايا",
     "city": "نابلس",
@@ -242,7 +261,7 @@
     "from": "",
     "to": "",
     "price": "",
-    "services": "واي فاي،مطعم، موقف سيارات",
+    "services": "واي فاي،مطعم، موقف سيارات، حمام تركي للرجال يفتح يوم الجمعة للنزلاء",
     "offer": "",
     "id": "p1796541664534"
   },
