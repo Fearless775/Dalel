@@ -25,11 +25,12 @@
     return img ? `<img src="${esc(img)}" alt="">` : '';
   };
 
+  const adId = (a, i) => 'ad' + i + '-' + [...(a.name + a.text + a.image + a.video + a.start)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7).toString(36);
   const seen = new Set();
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return;
     const i = +e.target.dataset.i;
-    if (!seen.has(i)) { seen.add(i); track('view', ads[i], i); }
+    if (!seen.has(i)) { seen.add(i); track('view', ads[i], i); window.DalelAds && DalelAds.shown(e.target.dataset.aid); }
   }), { threshold: 0.5 }) : null;
 
   function show() {
@@ -42,6 +43,8 @@
       const hide = empty || (!admin && st !== 'live');
       box.hidden = hide;
       if (hide) { box.innerHTML = ''; return; }
+      const aid = adId(a, i);
+      if (!admin && window.DalelAds) { box.dataset.aid = aid; DalelAds.reg({ id: aid, place: a.name, title: a.text || a.name || 'إعلان', media, link: href }); if (!io) DalelAds.shown(aid); }
       const label = admin ? `<small class="ad-st">${{ live: '✅ فعّال', soon: '⏳ لم يبدأ بعد', ended: '⛔ منتهي (مخفي عن الزوار)' }[st]}</small>` : '';
       const hasVideo = /<(video|iframe)/.test(media);
       const inner = `<small>إعلان</small>${media}<b>${esc(a.text)}</b>${label}`;

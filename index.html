@@ -28,6 +28,37 @@ box-shadow:0 4px 18px rgba(0,0,0,.25);border:1px solid rgba(255,213,79,.35);posi
 .ny::before,.ny::after{content:"✨";position:absolute;top:8px;font-size:16px;animation:nyglow 2s ease-in-out infinite}
 .ny::before{left:12px}.ny::after{right:12px;animation-delay:.7s}
 @media(max-width:380px){.ny-box{min-width:54px}.ny-box b{font-size:22px}.ny-title{font-size:15px}}
+
+/* شريط الأخبار */
+#tk{display:flex;align-items:stretch;margin:8px 12px 0;border-radius:12px;overflow:hidden;background:#b3123a;color:#fff;cursor:pointer;min-height:54px;box-shadow:0 3px 12px rgba(0,0,0,.22)}
+#tk[hidden]{display:none}
+.tk-logo{flex:none;display:flex;align-items:center;padding:0 14px;background:#7d0c28;font-weight:800;font-size:17px;color:#ffd54f}
+.tk-body{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 12px}
+.tk-body.in{animation:tkin .45s ease-out}
+@keyframes tkin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tk-chip{flex:none;max-width:42%;padding:3px 10px;border-radius:8px;background:#fff;color:#b3123a;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tk-txt{font-size:14px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* أزرار الأقسام والشارات */
+.navb{position:relative;font-size:20px}
+.bdg{position:absolute;top:-4px;left:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#e11d48;color:#fff;font:700 11px/18px sans-serif;text-align:center;font-style:normal;box-shadow:0 0 0 2px #0f3d4c}
+.bdg[hidden]{display:none}
+/* نافذة الأقسام */
+#panel{width:min(94vw,520px);max-height:88vh;padding:0;border:0;border-radius:16px;background:var(--card,#fff);color:var(--text,#222)}
+#panel::backdrop{background:rgba(0,0,0,.55)}
+.pn-h{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0f3d4c;color:#fff;font-size:17px}
+.pn-x{background:none;border:0;color:#fff;font-size:20px}
+.pn-b{padding:10px 12px 16px;display:grid;gap:12px}
+.pc{border:1px solid rgba(128,128,128,.3);border-radius:14px;overflow:hidden;padding-bottom:10px}
+.pc-m video,.pc-m iframe{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}.pc-m img{width:100%;max-height:260px;object-fit:contain;display:block}
+.pc img{width:100%;max-height:260px;object-fit:cover;display:block}
+.pc-t{display:flex;gap:8px;align-items:center;padding:10px 12px 0}
+.pc .tk-chip{background:#b3123a;color:#fff}
+.pc h3{margin:6px 12px 0;font-size:16px}.pc p{margin:6px 12px 0;font-size:14px;line-height:1.6}.pc small{display:block;margin:6px 12px 0;opacity:.7}
+.new{background:#e11d48;color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px}
+.go,.del{display:inline-block;margin:8px 12px 0;font-size:13px}
+.empty{text-align:center;opacity:.7;padding:24px 8px}
+.pf{display:grid;gap:8px;padding:10px;border:1px dashed #b3123a;border-radius:12px}
+.pf input,.pf textarea{width:100%;box-sizing:border-box}
 #fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
 </style>
 <script data-goatcounter="https://dalelak.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -147,4 +178,5 @@ box-shadow:0 4px 18px rgba(0,0,0,.25);border:1px solid rgba(255,213,79,.35);posi
 </script>
 <script src="app.js"></script>
 <script src="ads.js"></script>
+<script src="promos.js"></script>
 </body></html>
