@@ -1,5 +1,24 @@
 [
   {
+    "type": "sweets",
+    "name": "فانيلا",
+    "city": "نابلس",
+    "address": "رفيديا/ عمارة فيينا / بجانب السرايا",
+    "map": "https://goo.gl/maps/tjrgsPGQ49EryMbZ8",
+    "phones": "",
+    "whatsapp": "972593220220+",
+    "website": "",
+    "lat": "",
+    "lng": "",
+    "video": "",
+    "from": "",
+    "to": "",
+    "price": "",
+    "services": "",
+    "offer": "",
+    "id": "p1797025521886"
+  },
+  {
     "type": "restaurant",
     "name": "طنطورة",
     "city": "نابلس",
