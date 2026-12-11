@@ -33,7 +33,14 @@ box-shadow:0 4px 18px rgba(0,0,0,.25);border:1px solid rgba(255,213,79,.35);posi
 #tk{display:flex;align-items:stretch;margin:8px 12px 0;border-radius:12px;overflow:hidden;background:#b3123a;color:#fff;cursor:pointer;min-height:54px;box-shadow:0 3px 12px rgba(0,0,0,.22)}
 #tk[hidden]{display:none}
 .tk-logo{flex:none;display:flex;align-items:center;padding:0 14px;background:#7d0c28;font-weight:800;font-size:17px;color:#ffd54f}
-.tk-body{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:6px 12px}
+.tk-body{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:7px 12px}
+.tk-h{display:flex;align-items:center;gap:10px;min-width:0}
+.has-mq .tk-txt{-webkit-line-clamp:1}
+.tk-mq{overflow:hidden;white-space:nowrap;direction:ltr;font-size:15px;font-weight:500;color:#ffe9ee;border-top:1px solid rgba(255,255,255,.28);padding-top:4px}
+.tk-mq[hidden]{display:none}
+.tk-mq span{display:inline-block;padding-left:100%;direction:rtl;unicode-bidi:isolate}
+@keyframes tkmq{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.tk-mq{white-space:normal}.tk-mq span{padding-left:0}}
 .tk-body.in{animation:tkin .45s ease-out}
 @keyframes tkin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .tk-chip{flex:none;max-width:42%;padding:3px 10px;border-radius:8px;background:#fff;color:#b3123a;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -55,7 +62,7 @@ box-shadow:0 4px 18px rgba(0,0,0,.25);border:1px solid rgba(255,213,79,.35);posi
 .pc .tk-chip{background:#b3123a;color:#fff}
 .pc h3{margin:6px 12px 0;font-size:16px}.pc p{margin:6px 12px 0;font-size:14px;line-height:1.6}.pc small{display:block;margin:6px 12px 0;opacity:.7}
 .new{background:#e11d48;color:#fff;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px}
-.go,.del{display:inline-block;margin:8px 12px 0;font-size:13px}
+.go,.del,.ed{display:inline-block;margin:8px 12px 0;font-size:13px}
 .empty{text-align:center;opacity:.7;padding:24px 8px}
 .pf{display:grid;gap:8px;padding:10px;border:1px dashed #b3123a;border-radius:12px}
 .pf input,.pf textarea{width:100%;box-sizing:border-box}

@@ -12,7 +12,7 @@ var promos=[],ads=[],seenP=ls('dl_seenP',[]),seenA=ls('dl_seenA',[]),$=function(
 
 /* ---------- واجهة ---------- */
 var tk=document.createElement('div');tk.id='tk';tk.hidden=true;
-tk.innerHTML='<div class="tk-logo">دليلي</div><div class="tk-body"><b class="tk-chip" id="tkChip"></b><span class="tk-txt" id="tkTxt"></span></div>';
+tk.innerHTML='<div class="tk-logo">دليلي</div><div class="tk-body"><div class="tk-h"><b class="tk-chip" id="tkChip"></b><span class="tk-txt" id="tkTxt"></span></div><div class="tk-mq" id="tkMq" hidden><span id="tkMs"></span></div></div>';
 var hd=document.querySelector('header');hd.parentNode.insertBefore(tk,hd.nextSibling);
 var pn=document.createElement('dialog');pn.id='panel';document.body.appendChild(pn);
 
@@ -30,17 +30,24 @@ function badges(){
 }
 
 /* ---------- الشريط ---------- */
-var idx=0,timer;
-function tickerItems(){return promos.filter(live)}
+var idx=0,tm,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function show(){
-  var L=tickerItems();if(!L.length){tk.hidden=true;return}
+  clearTimeout(tm);
+  var L=promos.filter(live);if(!L.length){tk.hidden=true;return}
   tk.hidden=false;if(idx>=L.length)idx=0;
-  var p=L[idx++],b=tk.querySelector('.tk-body');
+  var p=L[idx++],b=tk.querySelector('.tk-body'),mq=$('tkMq'),ms=$('tkMs'),dur=4.5;
   b.classList.remove('in');void b.offsetWidth;
-  $('tkChip').textContent=p.place;$('tkTxt').textContent=p.title;
-  tk.dataset.id=p.id;b.classList.add('in');
+  $('tkChip').textContent=p.place;$('tkTxt').textContent=p.title;tk.dataset.id=p.id;
+  var txt=(p.body||'').replace(/\s+/g,' ').trim();
+  tk.classList.toggle('has-mq',!!txt);mq.hidden=!txt;
+  if(txt){
+    ms.textContent=txt;ms.style.animation='none';void ms.offsetWidth;
+    if(still)dur=9;else{dur=Math.max(8,txt.length*.12+5);ms.style.animation='tkmq '+dur+'s linear forwards'}
+  }
+  b.classList.add('in');
+  tm=setTimeout(show,dur*1000+600);
 }
-function startTicker(){clearInterval(timer);idx=0;show();timer=setInterval(show,4500)}
+function startTicker(){idx=0;show()}
 tk.addEventListener('click',function(){openPromos(tk.dataset.id)});
 
 /* ---------- نافذة القسم ---------- */
@@ -55,16 +62,18 @@ function card(o,isNew,extra){
    '<h3>'+esc(o.title)+'</h3>'+(o.body?'<p>'+esc(o.body)+'</p>':'')+
    (o.to?'<small>ينتهي: '+esc(o.to)+'</small>':'')+(extra||'')+'</article>';
 }
-function openPromos(focus){
-  var L=promos.filter(live),fresh=seenP.slice();
+function openPromos(focus,editId){
+  var L=admin?promos:promos.filter(live),fresh=seenP.slice();
+  var ed=editId&&promos.filter(function(p){return p.id===editId})[0];
   var h=L.length?L.map(function(p){
-    return card(p,fresh.indexOf(p.id)<0,admin?'<button class="del" data-id="'+esc(p.id)+'">🗑 حذف</button>':'');
+    var x=admin?'<button class="ed" data-id="'+esc(p.id)+'">✏ تعديل</button> <button class="del" data-id="'+esc(p.id)+'">🗑 حذف</button>'+(live(p)?'':' <small>⛔ منتهٍ أو لم يبدأ (مخفي عن الزوار)</small>'):'';
+    return card(p,live(p)&&fresh.indexOf(p.id)<0,x);
   }).join(''):'<p class="empty">لا توجد حملات أو عروض حالياً. تابعنا قريباً.</p>';
-  if(admin)h=adminForm()+h;
+  if(admin)h=adminForm(ed)+h;
   frame('🎁 الحملات والعروض',h);
-  L.forEach(function(p){if(seenP.indexOf(p.id)<0)seenP.push(p.id)});sv('dl_seenP',seenP);badges();
-  if(admin)bindAdmin();
-  if(focus){var e=$('c-'+focus);if(e)e.scrollIntoView()}
+  promos.filter(live).forEach(function(p){if(seenP.indexOf(p.id)<0)seenP.push(p.id)});sv('dl_seenP',seenP);badges();
+  if(admin){bindAdmin();if(ed)pn.scrollTop=0}
+  else if(focus){var e=$('c-'+focus);if(e)e.scrollIntoView()}
 }
 function openAds(){
   var fresh=seenA.slice();
@@ -77,14 +86,16 @@ function openAds(){
 bP.onclick=function(){openPromos()};bA.onclick=openAds;
 
 /* ---------- الإدارة (?admin) ---------- */
-function adminForm(){
-  return '<form id="pf" class="pf"><b>إضافة حملة أو عرض</b>'+
-  '<input name="place" placeholder="اسم الفندق أو المطعم" required>'+
-  '<input name="title" placeholder="عنوان مختصر يظهر في الشريط" required>'+
-  '<textarea name="body" rows="3" placeholder="تفاصيل العرض (اختياري)"></textarea>'+
-  '<label>صورة<input name="img" type="file" accept="image/*"></label>'+
-  '<label>من<input name="from" type="date"></label><label>إلى<input name="to" type="date"></label>'+
-  '<div><button type="submit">نشر</button> <button type="button" id="pex">⬇ تنزيل promos.json</button></div></form>';
+function adminForm(p){
+  p=p||{};var v=function(k){return esc(p[k]||'')};
+  return '<form id="pf" class="pf"><b>'+(p.id?'✏ تعديل الحملة':'إضافة حملة أو عرض')+'</b><input type="hidden" name="id" value="'+v('id')+'">'+
+  '<input name="place" placeholder="اسم الفندق أو المطعم" value="'+v('place')+'" required>'+
+  '<input name="title" placeholder="عنوان مختصر يظهر في الشريط" value="'+v('title')+'" required>'+
+  '<textarea name="body" rows="3" placeholder="تفاصيل العرض (اختياري)">'+v('body')+'</textarea>'+
+  '<label>صورة'+(p.image?' (الصورة الحالية محفوظة، اختر صورة جديدة لتغييرها)':'')+'<input name="img" type="file" accept="image/*"></label>'+
+  (p.image?'<label><input type="checkbox" name="rmimg"> حذف الصورة الحالية</label>':'')+
+  '<label>من<input name="from" type="date" value="'+v('from')+'"></label><label>إلى<input name="to" type="date" value="'+v('to')+'"></label>'+
+  '<div><button type="submit">'+(p.id?'حفظ التعديل':'نشر')+'</button> '+(p.id?'<button type="button" id="pcx">إلغاء</button> ':'')+'<button type="button" id="pex">⬇ تنزيل promos.json</button></div></form>';
 }
 function resize(f,cb){var r=new FileReader();r.onload=function(e){var i=new Image();i.onload=function(){
   var k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;
@@ -94,18 +105,22 @@ function bindAdmin(){
   var f=$('pf');if(!f)return;
   f.onsubmit=function(e){
     e.preventDefault();
-    var d=new FormData(f),file=f.img.files[0];
+    var d=new FormData(f),file=f.img.files[0],id=d.get('id'),old=id?promos.filter(function(p){return p.id===id})[0]:null;
     function done(img){
-      promos.push({id:'p'+Date.now(),place:d.get('place'),title:d.get('title'),body:d.get('body'),image:img||'',from:d.get('from')||'',to:d.get('to')||''});
+      var o={id:id||'p'+Date.now(),place:d.get('place'),title:d.get('title'),body:d.get('body'),image:img,from:d.get('from')||'',to:d.get('to')||''};
+      if(old)promos[promos.indexOf(old)]=o;else promos.push(o);
       saveAdmin();startTicker();openPromos();
     }
-    file?resize(file,done):done('');
+    if(file)resize(file,done);else done(old&&!d.get('rmimg')?old.image:'');
   };
+  var cx=$('pcx');if(cx)cx.onclick=function(){openPromos()};
   $('pex').onclick=function(){
     var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({promos:promos},null,1)],{type:'application/json'}));
     a.download='promos.json';a.click();
   };
+  pn.querySelectorAll('.ed').forEach(function(b){b.onclick=function(){openPromos(null,b.dataset.id)}});
   pn.querySelectorAll('.del').forEach(function(b){b.onclick=function(){
+    if(!confirm('حذف هذه الحملة؟'))return;
     promos=promos.filter(function(p){return p.id!==b.dataset.id});saveAdmin();startTicker();openPromos();
   }});
 }
